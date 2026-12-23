@@ -19,4 +19,5 @@ export const STORAGE_KEYS = {
   theme: 'om:theme',
   locale: 'om:locale',
   github: 'om:github:v1',
+  game: 'om:game:visited',
 } as const

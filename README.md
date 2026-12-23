@@ -24,6 +24,15 @@ Built with **React 19, TypeScript, Vite, Tailwind CSS v4 and Motion**.
   - Icons are imported individually so unused ones are tree-shaken.
   - Hashed assets are served with immutable cache headers on Vercel.
 
+## Game mode
+
+`/?jogar` opens a small top-down map of the portfolio. Walk with WASD, the arrow keys or the on-screen stick, and press `E` near a green circle.
+
+- The code lives in `src/game/` and is downloaded only when the game opens.
+- Rules are pure functions (`movement.ts`, `progress.ts`), the map is data (`world.ts`), and drawing is Canvas 2D (`draw.ts`). There is no game library.
+- Panels read the same `src/data/*` and `src/locales/*` files as the site.
+- `npm test` runs the rule tests, including one that checks every spot can be reached on foot.
+
 ## Tech stack
 
 | Area      | Tools                                                                                        |

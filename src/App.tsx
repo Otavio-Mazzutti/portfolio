@@ -1,4 +1,5 @@
 import { MotionConfig } from 'motion/react'
+import { lazy, Suspense } from 'react'
 import { Footer } from './components/layout/Footer'
 import { Header } from './components/layout/Header'
 import { About } from './components/sections/About'
@@ -10,7 +11,12 @@ import { Projects } from './components/sections/Projects'
 import { TechStack } from './components/sections/TechStack'
 import { LanguageProvider } from './contexts/LanguageContext'
 import { ThemeProvider } from './contexts/ThemeContext'
+import { GameUnavailable } from './game/GameUnavailable'
+import { useGameMode } from './hooks/useGameMode'
 import { useTranslation } from './hooks/useTranslation'
+
+// Downloaded only when someone opens the game.
+const GameMode = lazy(() => import('./game/GameMode').catch(() => ({ default: GameUnavailable })))
 
 function SkipLink() {
   const { t } = useTranslation()
@@ -32,26 +38,47 @@ function Divider() {
   )
 }
 
+function Loading() {
+  const { t } = useTranslation()
+  return <p className="flex min-h-dvh items-center justify-center text-muted">{t.game.loading}</p>
+}
+
+function Site({ onPlay }: { onPlay: () => void }) {
+  return (
+    <>
+      <SkipLink />
+      <Header />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Hero onPlay={onPlay} />
+        <Divider />
+        <About />
+        <Experience />
+        <Divider />
+        <TechStack />
+        <Projects />
+        <Divider />
+        <GitHub />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  )
+}
+
 export default function App() {
+  const { playing, enter, exit } = useGameMode()
+
   return (
     <ThemeProvider>
       <LanguageProvider>
         <MotionConfig reducedMotion="user">
-          <SkipLink />
-          <Header />
-          <main id="main" tabIndex={-1} className="outline-none">
-            <Hero />
-            <Divider />
-            <About />
-            <Experience />
-            <Divider />
-            <TechStack />
-            <Projects />
-            <Divider />
-            <GitHub />
-            <Contact />
-          </main>
-          <Footer />
+          {playing ? (
+            <Suspense fallback={<Loading />}>
+              <GameMode onExit={exit} />
+            </Suspense>
+          ) : (
+            <Site onPlay={enter} />
+          )}
         </MotionConfig>
       </LanguageProvider>
     </ThemeProvider>

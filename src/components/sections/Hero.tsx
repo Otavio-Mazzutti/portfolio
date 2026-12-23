@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Download, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowRight, Download, Gamepad2, MapPin } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { profile, socialLinks } from '../../data/profile'
 import { useTranslation } from '../../hooks/useTranslation'
@@ -47,7 +47,7 @@ function Portrait() {
   )
 }
 
-export function Hero() {
+export function Hero({ onPlay }: { onPlay: () => void }) {
   const { t, l } = useTranslation()
   const [firstName, ...rest] = profile.name.split(' ')
 
@@ -106,6 +106,19 @@ export function Hero() {
             <ButtonLink href={l(profile.resume)} download variant="secondary">
               <Download size={16} aria-hidden="true" className="transition-transform group-hover:translate-y-0.5" />
               {t.hero.downloadCv}
+            </ButtonLink>
+            <ButtonLink
+              href="/?jogar"
+              variant="secondary"
+              onClick={(event) => {
+                // Let the browser handle "open in new tab" and similar.
+                if (event.ctrlKey || event.metaKey || event.shiftKey) return
+                event.preventDefault()
+                onPlay()
+              }}
+            >
+              <Gamepad2 size={16} aria-hidden="true" className="text-accent" />
+              {t.game.play}
             </ButtonLink>
             <div className="ml-1 flex items-center gap-2">
               {socialLinks.map((link) => (
